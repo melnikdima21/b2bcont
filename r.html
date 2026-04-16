@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sirius Sales — D&L AUDIT CONSULTING S.R.L.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #F5F5F3; color: #1a1a1a; }
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar { width: 210px; background: #fff; border-right: 0.5px solid #E5E5E3; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 100; transition: transform .25s; }
+.sidebar-logo { padding: 14px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 0.5px solid #E5E5E3; }
+.logo-sq { width: 26px; height: 26px; background: #185FA5; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.logo-name { font-size: 13px; font-weight: 500; }
+.sidebar-nav { flex: 1; padding: 8px 0; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 16px; font-size: 13px; color: #555; cursor: pointer; border-radius: 6px; margin: 1px 6px; }
+.nav-item:hover { background: #F5F5F3; }
+.nav-item.active { background: #EBF2FA; color: #185FA5; font-weight: 500; }
+.nav-item svg { opacity: .6; flex-shrink: 0; }
+.nav-item.active svg { opacity: 1; }
+.nav-sub { padding-left: 36px; font-size: 13px; color: #888; padding-top: 3px; padding-bottom: 3px; cursor: pointer; }
+.sidebar-bottom { padding: 12px; border-top: 0.5px solid #E5E5E3; }
+.sub-box { background: #F5F5F3; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.sub-label { font-size: 10px; color: #888; }
+.sub-name { font-size: 13px; font-weight: 500; margin-top: 1px; }
+.sub-bar { height: 3px; background: #ddd; border-radius: 2px; margin-top: 5px; }
+.sub-bar-fill { height: 100%; background: #1a1a1a; border-radius: 2px; }
+.sub-row { display: flex; justify-content: space-between; font-size: 11px; color: #555; margin-top: 3px; }
+.contact-btn { width: 100%; padding: 9px; background: #fff; border: 0.5px solid #E5E5E3; border-radius: 8px; font-size: 13px; color: #185FA5; font-weight: 500; cursor: pointer; }
+
+/* MAIN */
+.main { flex: 1; padding: 1.5rem 2rem; min-width: 0; }
+.back { font-size: 13px; color: #888; margin-bottom: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+
+
+/* TOP BAR */
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+.view-switcher { display: flex; background: #fff; border: 0.5px solid #E5E5E3; border-radius: 10px; padding: 3px; gap: 2px; }
+.view-btn { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 500; border: none; background: transparent; color: #888; cursor: pointer; transition: all .15s; white-space: nowrap; }
+.view-btn.active { background: #1a1a1a; color: #fff; }
+.action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-blue { padding: 9px 16px; background: #185FA5; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn-blue:hover { background: #0C447C; }
+
+/* VIEWS */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── CARDS ── */
+.card { background: #fff; border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+.card-head { padding: 18px 22px 16px; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 15px; font-weight: 600; }
+.card-body { padding: 18px 22px; }
+.copy-btn { width: 30px; height: 30px; border-radius: 7px; border: 1px solid rgba(0,0,0,0.08); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #bbb; flex-shrink: 0; }
+.copy-btn:hover { background: #F8F8F6; color: #666; }
+
+/* BADGE */
+.badge { font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 500; }
+.badge-active { background: #EAF3DE; color: #3B6D11; border: 0.5px solid #C0DD97; }
+.badge-size { background: #F5F5F3; color: #555; border: 0.5px solid #E5E5E3; }
+
+/* INFO TABLE */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+.info-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 0.5px solid #F5F5F3; font-size: 13px; gap: 8px; }
+.info-row:last-child { border-bottom: none; }
+.info-key { color: #888; flex-shrink: 0; }
+.info-val { color: #1a1a1a; font-weight: 500; text-align: right; }
+.info-val.mono { font-family: monospace; font-size: 11px; font-weight: 400; }
+.info-val.muted { color: #bbb; font-weight: 400; }
+
+
+/* AVATAR */
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: #EBF2FA; color: #185FA5; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.founder-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid #F5F5F3; }
+.founder-item:last-child { border-bottom: none; }
+.founder-name { font-size: 13px; font-weight: 500; }
+.founder-role { font-size: 11px; color: #888; }
+.founder-pct { font-size: 13px; font-weight: 600; color: #185FA5; margin-left: auto; }
+.founders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+
+/* CAEM TAGS */
+.caem-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.caem-tag { font-size: 11px; background: #F5F5F3; border: 0.5px solid #E5E5E3; border-radius: 6px; padding: 4px 10px; color: #444; }
+.caem-more { font-size: 11px; background: #EBF2FA; border: 0.5px solid #B5D4F4; border-radius: 6px; padding: 4px 10px; color: #185FA5; cursor: pointer; }
+
+/* CONTACTS */
+.contacts-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.contact-link { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #185FA5; text-decoration: none; }
+.contact-link svg { color: #888; flex-shrink: 0; }
+.contact-link.muted { color: #bbb; cursor: default; }
+.contact-link.muted svg { color: #ddd; }
+
+/* FINANCE TABLE */
+.fin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fin-table th { text-align: center; padding: 10px 16px; color: #185FA5; font-weight: 600; border-bottom: 1px solid rgba(0,0,0,0.07); border-right: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+.fin-table th:first-child { text-align: left; color: #888; font-weight: 500; }
+.fin-table th:last-child { border-right: none; }
+.fin-table td { text-align: center; padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); border-right: 1px solid rgba(0,0,0,0.04); }
+.fin-table td:first-child { text-align: left; font-weight: 600; color: #1a1a1a; }
+.fin-table td:last-child { border-right: none; }
+.fin-table tr:last-child td { border-bottom: none; }
+.fin-table tr:hover td { background: #FAFAF8; }
+.profit-pos { color: #3B6D11; font-weight: 500; }
+.profit-neg { color: #A32D2D; font-weight: 500; }
+.muted-val { color: #bbb; }
+
+/* CHART */
+.chart-container { position: relative; height: 220px; margin-top: 16px; }
+.chart-legend { display: flex; gap: 16px; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+
+/* SUMMARY CARDS */
+.summary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.scard { background: #fff; border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+.scard-label { font-size: 13px; color: #888; margin-bottom: 4px; }
+.scard-val { font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+.scard-row { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
+.s-paid { color: #3B6D11; } .s-unpaid { color: #CC0001; }
+
+/* DATA TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { font-size: 11px; font-weight: 500; color: #888; text-align: left; padding: 8px 20px; border-bottom: 0.5px solid #E5E5E3; text-transform: uppercase; letter-spacing: .04em; }
+.data-table td { padding: 11px 20px; border-bottom: 0.5px solid #F5F5F3; color: #1a1a1a; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #FAFAF8; }
+.pill { font-size: 10px; padding: 2px 9px; border-radius: 20px; font-weight: 500; }
+.pill-paid { background: #EAF3DE; color: #3B6D11; border: 0.5px solid #C0DD97; }
+.pill-unpaid { background: #FCEBEB; color: #A32D2D; border: 0.5px solid #F7C1C1; }
+.pill-pending { background: #FAEEDA; color: #633806; border: 0.5px solid #FAC775; }
+.link-blue { color: #185FA5; cursor: pointer; }
+.empty-state { text-align: center; padding: 2rem; color: #aaa; font-size: 13px; }
+
+/* PERIOD ROW */
+.period-row { display: flex; align-items: center; gap: 8px; padding: 14px 20px 0; flex-wrap: wrap; }
+.period-btn { padding: 6px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; border: 0.5px solid #E5E5E3; background: #fff; color: #555; transition: all .12s; }
+.period-btn.active { background: #185FA5; color: #fff; border-color: #185FA5; }
+.currency-sel { margin-left: auto; position: relative; }
+.currency-btn { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #555; padding: 5px 10px; border: 0.5px solid #E5E5E3; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.currency-btn:hover { background: #F8F8F6; }
+.currency-dropdown { display: none; position: absolute; right: 0; top: calc(100% + 4px); background: #fff; border: 0.5px solid #E5E5E3; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); z-index: 200; min-width: 150px; overflow: hidden; }
+.currency-dropdown.open { display: block; }
+.currency-option { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; color: #1a1a1a; cursor: pointer; }
+.currency-option:hover { background: #F5F5F3; }
+.currency-option.active { background: #EBF2FA; color: #185FA5; font-weight: 500; }
+.filter-row { display: flex; gap: 8px; padding: 10px 20px; }
+.filter-btn { padding: 5px 12px; border-radius: 6px; font-size: 12px; border: 0.5px solid #E5E5E3; background: #fff; color: #555; cursor: pointer; }
+.activity-chart-wrap { padding: 0 20px 16px; }
+
+/* MOBILE OVERLAY */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 99; }
+.mobile-header { display: none; background: #fff; border-bottom: 0.5px solid #E5E5E3; padding: 12px 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.mobile-header .logo-area { display: flex; align-items: center; gap: 8px; }
+.hamburger { width: 36px; height: 36px; border: 0.5px solid #E5E5E3; border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+.hamburger span { width: 16px; height: 1.5px; background: #555; border-radius: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { position: fixed; left: 0; top: 0; height: 100vh; transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .mobile-header { display: flex; }
+  .main { padding: 1rem; }
+  .page-title { font-size: 18px; }
+  .top-bar { gap: 10px; }
+  .view-switcher { width: 100%; }
+  .view-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 12px; }
+  .action-btns { width: 100%; }
+  .btn-blue { flex: 1; text-align: center; font-size: 12px; padding: 8px 10px; }
+  .info-grid { grid-template-columns: 1fr; gap: 0; }
+  .founders-grid { grid-template-columns: 1fr; gap: 0; }
+  .summary-row { grid-template-columns: 1fr; }
+  .scard-val { font-size: 22px; }
+  .contacts-row { gap: 12px; }
+  .card-body { padding: 14px 16px; }
+  .card-head { padding: 14px 16px 12px; }
+  .data-table th, .data-table td { padding: 9px 12px; font-size: 12px; }
+  .fin-table th, .fin-table td { padding: 8px 8px; font-size: 12px; }
+  .period-row { padding: 12px 16px 0; }
+  .filter-row { padding: 8px 16px; }
+  .activity-chart-wrap { padding: 0 16px 14px; }
+}
+@media (max-width: 480px) {
+  .fin-table th:nth-child(4), .fin-table td:nth-child(4) { display: none; }
+}
+
+
+/* ── MINI HERO ── */
+.mini-hero {
+  background: linear-gradient(135deg, #2563C8 0%, #6B8FE8 50%, #8BA8F0 100%);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
+}
+.mini-hero-inner { display: flex; align-items: center; gap: 14px; }
+.mini-hero-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.15);
+}
+.mini-hero-name { font-size: 20px; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 5px; }
+@media (max-width: 768px) {
+  .mini-hero { padding: 16px; border-radius: 12px; }
+  .mini-hero-name { font-size: 16px; }
+  .mini-hero-avatar { width: 38px; height: 38px; font-size: 14px; }
+}
+/* ── HERO ── */
+.company-hero { border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
+.hero-inner {
+  background: linear-gradient(135deg, #2563C8 0%, #6B8FE8 50%, #8BA8F0 100%);
+  padding: 28px 28px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+.hero-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.15);
+}
+.hero-info { flex: 1; min-width: 0; }
+.hero-name { font-size: 28px; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 8px; }
+.hero-status { margin-bottom: 12px; }
+.hero-badge { font-size: 12px; background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); padding: 3px 12px; border-radius: 20px; font-weight: 500; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-tag { font-size: 12px; color: #fff; border: 1px solid rgba(255,255,255,0.5); border-radius: 8px; padding: 5px 12px; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); }
+.hero-tag-more { font-size: 12px; color: #fff; border: 1px solid rgba(255,255,255,0.5); border-radius: 8px; padding: 5px 12px; background: rgba(255,255,255,0.15); cursor: pointer; font-weight: 500; }
+.hero-tag-more:hover { background: rgba(255,255,255,0.25); }
+.hero-stats {
+  background: #0F1B3D;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.hero-stat {
+  padding: 18px 20px;
+  border-right: 0.5px solid rgba(255,255,255,0.08);
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 6px; line-height: 1.3; }
+.hero-stat-val { font-size: 26px; font-weight: 700; color: #fff; }
+
+@media (max-width: 768px) {
+  .hero-inner { padding: 20px 16px; gap: 14px; }
+  .hero-avatar { width: 54px; height: 54px; font-size: 20px; }
+  .hero-name { font-size: 20px; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .hero-stat { padding: 14px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  .hero-stat:nth-child(2) { border-right: none; }
+  .hero-stat:nth-child(3), .hero-stat:nth-child(4) { border-bottom: none; }
+  .hero-stat:nth-child(4) { border-right: none; }
+}
+@media (max-width: 480px) {
+  .hero-stat-val { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile header -->
+<div class="mobile-header">
+  <div class="logo-area">
+    <div class="logo-sq"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 4v6M4 7h6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <span class="logo-name">Sirius Sales</span>
+  </div>
+  <div class="hamburger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-sq"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 4v6M4 7h6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="logo-name">Sirius Software SR</span>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>Дешборд</div>
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2L13 12H2L7.5 2z" stroke="currentColor" stroke-width="1.2"/></svg>Доходы</div>
+      <div class="nav-sub">Предложения</div>
+      <div class="nav-sub">Счета</div>
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 11L7.5 4 13 11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Расходы</div>
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.2"/></svg>e-Factura</div>
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 7h9M7.5 3l4.5 4-4.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Транзакции</div>
+      <div class="nav-item active"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 13c0-2.76 2.46-5 5.5-5s5.5 2.24 5.5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Контакты</div>
+      <div class="nav-item"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.2"/></svg>Настройки</div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sub-box">
+        <div class="sub-label">Подписка</div>
+        <div class="sub-name">Penthouse View</div>
+        <div style="margin-top:8px;">
+          <div class="sub-row"><span>Счет</span><span>∞</span></div>
+          <div class="sub-bar"><div class="sub-bar-fill" style="width:60%"></div></div>
+          <div class="sub-row"><span>e-Factura</span><span>∞</span></div>
+          <div class="sub-bar"><div class="sub-bar-fill" style="width:80%"></div></div>
+          <div class="sub-row"><span>Оплата</span><span>∞</span></div>
+          <div class="sub-bar"><div class="sub-bar-fill" style="width:40%"></div></div>
+        </div>
+      </div>
+      <button class="contact-btn">Свяжитесь с нами</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="back">‹ Назад</div>
+
+    <div class="top-bar">
+      <div class="view-switcher">
+        <button class="view-btn active" onclick="switchView('finance',this)">Финансы и документы</button>
+        <button class="view-btn" onclick="switchView('company',this)">О компании</button>
+      </div>
+      <div class="action-btns">
+        <button class="btn-blue">Создать платеж →</button>
+        <button class="btn-blue">Создать счет →</button>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW: FINANCE ═══ -->
+    <div id="view-finance" class="view active">
+      <!-- MINI HERO — Finance view -->
+      <div class="mini-hero">
+        <div class="mini-hero-inner">
+          <div class="mini-hero-avatar">D</div>
+          <div>
+            <div class="mini-hero-name">D&L AUDIT CONSULTING S.R.L.</div>
+            <span class="hero-badge" style="font-size:11px;">Activă</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="scard">
+          <div class="scard-label">Всего выставлено</div>
+          <div class="scard-val">L 18 000</div>
+          <div class="scard-row s-paid"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5l3.5 3.5 5.5-6" stroke="#3B6D11" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Оплачено L 18 000</div>
+          <div class="scard-row s-unpaid"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3 3l7 7M10 3l-7 7" stroke="#CC0001" stroke-width="1.4" stroke-linecap="round"/></svg>Neplătit L 0</div>
+        </div>
+        <div class="scard">
+          <div class="scard-label">Всего платежей</div>
+          <div class="scard-val">L 85 500</div>
+          <div class="scard-row s-paid"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5l3.5 3.5 5.5-6" stroke="#3B6D11" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Оплачено L 82 500</div>
+          <div class="scard-row s-unpaid"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3 3l7 7M10 3l-7 7" stroke="#CC0001" stroke-width="1.4" stroke-linecap="round"/></svg>Neplătit L 3 000</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Активность</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:4px;">
+              <button class="period-btn active" style="padding:5px 12px;font-size:12px;" onclick="setPeriod(this,'all')">Весь период</button>
+              <button class="period-btn" style="padding:5px 12px;font-size:12px;" onclick="setPeriod(this,'year')">Год</button>
+            </div>
+            <div class="currency-sel" id="currencySel">
+              <button class="currency-btn" onclick="toggleCurrency(event)" id="currencyBtn">🇲🇩 MDL ∨</button>
+              <div class="currency-dropdown" id="currencyDropdown">
+                <div class="currency-option active" onclick="selectCurrency('MDL','🇲🇩','MDL',1,event)">🇲🇩 MDL — Лей молд.</div>
+                <div class="currency-option" onclick="selectCurrency('EUR','🇪🇺','EUR',0.051,event)">🇪🇺 EUR — Евро</div>
+                <div class="currency-option" onclick="selectCurrency('USD','🇺🇸','USD',0.055,event)">🇺🇸 USD — Доллар США</div>
+                <div class="currency-option" onclick="selectCurrency('RON','🇷🇴','RON',0.25,event)">🇷🇴 RON — Лей рум.</div>
+                <div class="currency-option" onclick="selectCurrency('GBP','🇬🇧','GBP',0.043,event)">🇬🇧 GBP — Фунт стерл.</div>
+                <div class="currency-option" onclick="selectCurrency('CHF','🇨🇭','CHF',0.049,event)">🇨🇭 CHF — Франк швейц.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-btn">По стоимости ∨</button>
+          <button class="filter-btn">Объем счетов ∨</button>
+        </div>
+        <div class="activity-chart-wrap">
+          <div style="position:relative;height:130px;"><canvas id="activityChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Счета</span><span class="badge badge-size">3 записи</span></div>
+        <table class="data-table">
+          <thead><tr><th>Номер</th><th>Дата</th><th>Срок</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td class="link-blue">#INV-2024-018</td><td style="color:#888;">15 мар 2024</td><td style="color:#888;">29 мар 2024</td><td style="font-weight:500;">L 18 000</td><td><span class="pill pill-paid">Оплачен</span></td></tr>
+            <tr><td class="link-blue">#INV-2024-007</td><td style="color:#888;">20 янв 2024</td><td style="color:#888;">03 фев 2024</td><td style="font-weight:500;">L 4 500</td><td><span class="pill pill-paid">Оплачен</span></td></tr>
+            <tr><td class="link-blue">#INV-2023-044</td><td style="color:#888;">10 дек 2023</td><td style="color:#888;">24 дек 2023</td><td style="font-weight:500;">L 6 000</td><td><span class="pill pill-paid">Оплачен</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Платежи</span><span class="badge badge-size">1 запись</span></div>
+        <table class="data-table">
+          <thead><tr><th>Описание</th><th>Дата</th><th>Метод</th><th>Сумма</th></tr></thead>
+          <tbody>
+            <tr><td>Оплата по INV-2024-018</td><td style="color:#888;">02 апр 2024</td><td style="color:#888;">Банк. перевод</td><td style="font-weight:500;">L 18 000</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Предложения</span><span class="badge badge-size">2 записи</span></div>
+        <table class="data-table">
+          <thead><tr><th>Номер</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td class="link-blue">#OFF-2024-005</td><td style="color:#888;">10 апр 2024</td><td style="font-weight:500;">L 9 000</td><td><span class="pill pill-pending">На рассмотрении</span></td></tr>
+            <tr><td class="link-blue">#OFF-2024-001</td><td style="color:#888;">15 янв 2024</td><td style="font-weight:500;">L 5 500</td><td><span class="pill pill-paid">Принято</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><span class="card-title">e-Factura</span><span class="badge badge-size">0 записей</span></div>
+        <div class="empty-state">Нет e-Factura документов</div>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW: COMPANY ═══ -->
+    <div id="view-company" class="view">
+
+      <!-- HERO BANNER -->
+      <div class="company-hero">
+        <div class="hero-inner">
+          <div class="hero-avatar">D</div>
+          <div class="hero-info">
+            <div class="hero-name">D&L AUDIT CONSULTING S.R.L.</div>
+            <div class="hero-status"><span class="hero-badge">Activă</span></div>
+            <div class="hero-tags">
+              <span class="hero-tag">Intermedieri — material lemnos și construcții</span>
+              <span class="hero-tag">Intermedieri — produse diverse</span>
+              <span class="hero-tag-more" id="hero-more-btn" onclick="toggleHeroMore()">+6 mai mult</span>
+              <div id="hero-extra-tags" style="display:none;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                <span class="hero-tag">Audit financiar</span>
+                <span class="hero-tag">Consultanță fiscală</span>
+                <span class="hero-tag">Contabilitate</span>
+                <span class="hero-tag">Servicii juridice</span>
+                <span class="hero-tag">Consultanță management</span>
+                <span class="hero-tag">Evaluare bunuri</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-label">Venituri pentru 2024 (MDL)</div>
+            <div class="hero-stat-val">1,15 m</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Angajați pentru 2024</div>
+            <div class="hero-stat-val">4</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Profit pentru 2024 (MDL)</div>
+            <div class="hero-stat-val">566 k</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-label">Rentabilitate pentru 2024</div>
+            <div class="hero-stat-val">49.4%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Основная информация -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="card-title">Informații de bază</span>
+              <span class="badge badge-size">Companie medie</span>
+            </div>
+          </div>
+          <button class="copy-btn" title="Копировать"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div>
+              <div class="info-row"><span class="info-key">IDNO</span><span class="info-val mono">1015600027404</span></div>
+              <div class="info-row"><span class="info-key">Data înregistrării</span><span class="info-val">18.08.2015</span></div>
+              <div class="info-row"><span class="info-key">Angajați</span><span class="info-val">4</span></div>
+            </div>
+            <div>
+              <div class="info-row"><span class="info-key">Statut</span><span class="info-val"><span class="badge badge-active">● Activă</span></span></div>
+              <div class="info-row"><span class="info-key">Forma</span><span class="info-val">S.R.L.</span></div>
+              <div class="info-row"><span class="info-key">Numele complet</span><span class="info-val" style="font-size:12px;font-weight:400;color:#444;">Societatea cu Răspundere Limitată D&L AUDIT CONSULTING</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Виды деятельности -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Domenii de activitate</span><button class="copy-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+        <div class="card-body">
+          <div class="caem-tags">
+            <span class="caem-tag">Intermedieri — material lemnos</span>
+            <span class="caem-tag">Intermedieri — construcții</span>
+            <span class="caem-tag">Comerț cu produse diverse</span>
+            <span class="caem-more" id="caem-btn" onclick="showMoreCaem()">+6 mai mult</span>
+            <div id="caem-extra" style="display:none;display:none;flex-wrap:wrap;gap:6px;width:100%;margin-top:2px;">
+              <span class="caem-tag">Audit financiar</span><span class="caem-tag">Consultanță fiscală</span><span class="caem-tag">Contabilitate</span><span class="caem-tag">Servicii juridice</span><span class="caem-tag">Consultanță management</span><span class="caem-tag">Evaluare bunuri</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fondatori -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Fondatori & Administrator</span><button class="copy-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+        <div class="card-body">
+          <div class="founders-grid">
+            <div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Fondatori</div>
+              <div class="founder-item">
+                <div class="avatar">PL</div>
+                <div><div class="founder-name">Popa Larisa</div><div class="founder-role">Fondator</div></div>
+                <div class="founder-pct">100%</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Administratori</div>
+              <div class="founder-item">
+                <div class="avatar">PL</div>
+                <div><div class="founder-name">Popa Larisa</div><div class="founder-role">Administrator</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Финансы -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Trend finanțe (6 ani)</span><button class="copy-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+        <div class="card-body">
+          <table class="fin-table">
+            <thead>
+              <tr>
+                <th>An</th>
+                <th>Venit</th>
+                <th>Profit net</th>
+                <th>Angajați</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>2024</td><td>1.1 m</td><td class="profit-pos">566 k</td><td>4</td></tr>
+              <tr><td>2023</td><td>608 k</td><td class="profit-pos">258 k</td><td>4</td></tr>
+              <tr><td>2022</td><td>771 k</td><td class="profit-pos">465 k</td><td>3</td></tr>
+              <tr><td>2021</td><td>430 k</td><td class="profit-pos">230 k</td><td>3</td></tr>
+              <tr><td>2020</td><td>338 k</td><td class="profit-pos">213 k</td><td>4</td></tr>
+              <tr><td>2019</td><td class="muted-val">—</td><td class="muted-val">—</td><td class="muted-val">—</td></tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+              <div style="font-size:14px;font-weight:600;">Indicatorii de performanță</div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;cursor:pointer;" onclick="toggleChartType()">
+                <div id="chart-toggle" style="width:48px;height:26px;border-radius:13px;background:#E8954A;position:relative;transition:background .2s;flex-shrink:0;">
+                  <div id="chart-toggle-knob" style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></div>
+                </div>
+                <div id="chart-toggle-label" style="font-size:11px;color:#888;white-space:nowrap;">Grafic cu bare</div>
+              </div>
+            </div>
+            <div class="chart-container"><canvas id="finChart"></canvas></div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#185FA5;"></div>Venitul din vânzări (MDL)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#E8954A;"></div>Profit net (MDL)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Контакты -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Contacte</span><button class="copy-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+        <div class="card-body">
+          <div class="contacts-row">
+            <a class="contact-link muted">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5C8 1.5 5.5 4.5 5.5 8s2.5 6.5 2.5 6.5M8 1.5C8 1.5 10.5 4.5 10.5 8S8 14.5 8 14.5M1.5 8h13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Сайт не обнаружен
+            </a>
+            <a class="contact-link muted">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3h2.5l1 3-1.5 1a9 9 0 004 4l1-1.5 3 1V13a2 2 0 01-2 2C6 15 1 10 1 5a2 2 0 012-2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              —
+            </a>
+            <a class="contact-link muted">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="3" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.2"/><circle cx="11.5" cy="4.5" r=".8" fill="currentColor"/></svg>
+              —
+            </a>
+            <a class="contact-link muted">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              —
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карта -->
+      <div class="card">
+        <div class="card-head"><span class="card-title">Harta</span><button class="copy-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 10V2h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button></div>
+        <div class="card-body" style="padding-bottom:0;overflow:hidden;">
+
+          <!-- Tabs адреса -->
+          <div style="display:flex;gap:0;border-bottom:1.5px solid #E5E5E3;margin-bottom:14px;">
+            <button id="tab-fizic" onclick="switchAddr('fizic')" style="padding:6px 16px 10px;font-size:13px;color:#888;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1.5px;">Adresa fizică</button>
+            <button id="tab-juridic" onclick="switchAddr('juridic')" style="padding:6px 16px 10px;font-size:13px;color:#185FA5;font-weight:500;background:none;border:none;cursor:pointer;border-bottom:2px solid #185FA5;margin-bottom:-1.5px;">Adresa juridică</button>
+          </div>
+
+          <!-- Адрес текст -->
+          <div id="addr-fizic" style="display:none;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:2px;color:#1a1a1a;cursor:pointer;">mun. Chișinău, Grătiești, str. Gribov N., 11</span>
+          </div>
+          <div id="addr-juridic" style="display:block;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:2px;color:#1a1a1a;cursor:pointer;">mun. Chișinău, Grătiești, str. Gribov N., 11</span>
+          </div>
+
+          <!-- Карта -->
+          <div style="position:relative;border-radius:10px;overflow:hidden;margin:0 -22px;">
+            <iframe
+              id="map-frame"
+              src="https://maps.google.com/maps?q=Gratiesti+str+Gribov+11+Chisinau+Moldova&output=embed&z=16"
+              width="100%" height="300"
+              style="border:none;display:block;"
+              loading="lazy"
+              allowfullscreen>
+            </iframe>
+            <a href="https://maps.google.com/?q=Gratiesti+str+Gribov+11+Chisinau+Moldova"
+               target="_blank"
+               style="position:absolute;bottom:12px;right:12px;background:#fff;border:0.5px solid #E5E5E3;border-radius:8px;padding:6px 12px;font-size:12px;color:#185FA5;font-weight:500;text-decoration:none;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.12);">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 2L2 10M10 2H5M10 2V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Deschide în Hărți
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+
+
+    </div><!-- /view-company -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── GLOBALS ───────────────────────────────────────────────────────────────────
+let actChart = null;
+let baseActivityData = null;
+let finChartType = 'bar';
+let finChartInstance = null;
+let currentCurrency = 'MDL';
+let currentRate = 1;
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+// ── VIEW SWITCHER ─────────────────────────────────────────────────────────────
+function switchView(name, el) {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (name === 'company') buildFinChart();
+}
+
+// ── CAEM ──────────────────────────────────────────────────────────────────────
+function showMoreCaem() {
+  document.getElementById('caem-btn').style.display = 'none';
+  document.getElementById('caem-extra').style.display = 'flex';
+}
+
+// ── HERO MORE ─────────────────────────────────────────────────────────────────
+function toggleHeroMore() {
+  const extra = document.getElementById('hero-extra-tags');
+  const btn   = document.getElementById('hero-more-btn');
+  const open  = extra.style.display !== 'none' && extra.style.display !== '';
+  extra.style.display = open ? 'none' : 'flex';
+  btn.textContent     = open ? '+6 mai mult' : '−';
+}
+
+// ── ADDRESS TABS ──────────────────────────────────────────────────────────────
+function switchAddr(type) {
+  const isFizic = type === 'fizic';
+  document.getElementById('addr-fizic').style.display    = isFizic ? 'block' : 'none';
+  document.getElementById('addr-juridic').style.display  = isFizic ? 'none'  : 'block';
+  const tf = document.getElementById('tab-fizic');
+  const tj = document.getElementById('tab-juridic');
+  tf.style.color        = isFizic ? '#185FA5' : '#888';
+  tf.style.fontWeight   = isFizic ? '500'     : '400';
+  tf.style.borderBottom = isFizic ? '2px solid #185FA5' : '2px solid transparent';
+  tj.style.color        = isFizic ? '#888'    : '#185FA5';
+  tj.style.fontWeight   = isFizic ? '400'     : '500';
+  tj.style.borderBottom = isFizic ? '2px solid transparent' : '2px solid #185FA5';
+}
+
+// ── CURRENCY ──────────────────────────────────────────────────────────────────
+function toggleCurrency(e) {
+  e.stopPropagation();
+  document.getElementById('currencyDropdown').classList.toggle('open');
+}
+
+function selectCurrency(code, flag, symbol, rate, e) {
+  e.stopPropagation();
+  currentCurrency = code;
+  currentRate     = rate;
+  document.getElementById('currencyBtn').textContent = flag + ' ' + code + ' ∨';
+  document.querySelectorAll('.currency-option').forEach(o => o.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById('currencyDropdown').classList.remove('open');
+  if (actChart && baseActivityData) {
+    actChart.data.datasets[0].data = baseActivityData.map(v => Math.round(v * rate));
+    actChart.update();
+  }
+}
+
+document.addEventListener('click', () => {
+  const dd = document.getElementById('currencyDropdown');
+  if (dd) dd.classList.remove('open');
+});
+
+// ── ACTIVITY CHART ────────────────────────────────────────────────────────────
+function buildActivityChart(period) {
+  const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  const labels = period === 'year'
+    ? months
+    : [...months.map(m => m + "'23"), ...months.map(m => m + "'24")];
+
+  baseActivityData = labels.map(() => Math.round(1000 + Math.random() * 8000));
+  const data   = baseActivityData.map(v => Math.round(v * currentRate));
+  const colors = baseActivityData.map(v => v > 5000 ? '#185FA5' : '#D4E4F5');
+
+  const ctx = document.getElementById('activityChart').getContext('2d');
+  if (actChart) actChart.destroy();
+  actChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 3, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v   = ctx.parsed.y;
+              const abs = Math.abs(v);
+              const fmt = abs >= 1000000
+                ? (abs / 1000000).toFixed(2) + ' m'
+                : abs >= 1000
+                  ? (abs / 1000).toFixed(1) + ' k'
+                  : abs.toFixed(0);
+              return ' ' + fmt + ' ' + currentCurrency;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 9 }, color: '#aaa' } },
+        y: { display: false }
+      }
+    }
+  });
+}
+
+function setPeriod(el, period) {
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  buildActivityChart(period);
+}
+
+// ── CHART TYPE TOGGLE ─────────────────────────────────────────────────────────
+function toggleChartType() {
+  finChartType = finChartType === 'bar' ? 'line' : 'bar';
+  const isBar = finChartType === 'bar';
+  document.getElementById('chart-toggle').style.background      = isBar ? '#E8954A' : '#185FA5';
+  document.getElementById('chart-toggle-knob').style.left       = isBar ? '3px' : '25px';
+  document.getElementById('chart-toggle-label').textContent     = isBar ? 'Grafic cu bare' : 'Grafic cu linii';
+  buildFinChart();
+}
+
+// ── FIN CHART ─────────────────────────────────────────────────────────────────
+function buildFinChart() {
+  const ctx = document.getElementById('finChart');
+  if (!ctx) return;
+  if (finChartInstance) { finChartInstance.destroy(); finChartInstance = null; }
+
+  const labels  = ['2019', '2020', '2021', '2022', '2023', '2024'];
+  const revenue = [0, 338000, 430000, 771000, 608000, 1100000];
+  const profit  = [0, 213000, 230000, 465000, 258000, 566000];
+  const isBar   = finChartType === 'bar';
+
+  const fmtVal = v => {
+    if (v === 0) return ' Нет данных';
+    const abs = Math.abs(v);
+    return ' ' + (abs >= 1000000
+      ? (abs / 1000000).toFixed(2) + ' m'
+      : (abs / 1000).toFixed(0) + ' k') + ' MDL';
+  };
+
+  finChartInstance = new Chart(ctx, {
+    type: isBar ? 'bar' : 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Venitul din vânzări (MDL)',
+          data: revenue,
+          ...(isBar
+            ? { backgroundColor: revenue.map(v => v > 0 ? '#185FA5' : '#D4E0F0'), borderRadius: 4, borderSkipped: false, categoryPercentage: 0.7, barPercentage: 0.85 }
+            : { borderColor: '#185FA5', backgroundColor: 'rgba(24,95,165,0.08)', borderWidth: 2.5, pointBackgroundColor: '#185FA5', pointRadius: 5, pointHoverRadius: 7, tension: 0.1, fill: false })
+        },
+        {
+          label: 'Profit net (MDL)',
+          data: profit,
+          ...(isBar
+            ? { backgroundColor: profit.map(v => v > 0 ? '#E8954A' : '#f7c4a0'), borderRadius: 4, borderSkipped: false, categoryPercentage: 0.7, barPercentage: 0.85 }
+            : { borderColor: '#E8954A', backgroundColor: 'rgba(232,149,74,0.08)', borderWidth: 2.5, pointBackgroundColor: '#E8954A', pointRadius: 5, pointHoverRadius: 7, tension: 0.1, fill: false })
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => fmtVal(ctx.parsed.y) } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#555' } },
+        y: {
+          grid: { color: '#F5F5F3' },
+          ticks: {
+            font: { size: 10 }, color: '#aaa',
+            callback: v => v === 0 ? '0' : Math.abs(v) >= 1000000
+              ? (Math.abs(v) / 1000000).toFixed(1) + 'm'
+              : (Math.abs(v) / 1000).toFixed(0) + 'k'
+          }
+        }
+      }
+    }
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildActivityChart('all');
+</script>
+</body>
+</html>
